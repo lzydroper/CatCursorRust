@@ -1,5 +1,9 @@
 pub mod config;
 pub mod core;
+#[cfg(target_os = "windows")]
 pub mod platform;
 pub mod render;
+#[cfg(target_os = "windows")]
 pub mod ui;
+#[cfg(target_os = "macos")]
+pub mod macos;

@@ -1,5 +1,16 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
+// The tray binary uses GPUIkit + Win32; on other platforms only the shared library
+// (`--lib`, used by the macOS host app) is built, so keep a stub entry point around
+// to let `cargo test` work on macOS/Linux.
+#[cfg(not(target_os = "windows"))]
+fn main() {
+    eprintln!("CatCursor 的 Windows 托盘版只能在 Windows 上构建；macOS 请运行 ./build-macos.sh。");
+}
+
+#[cfg(target_os = "windows")]
+mod windows_app {
+
 use cat_cursor::config::AppConfig;
 use cat_cursor::platform::cursor::restore_system_cursors;
 use cat_cursor::platform::guard::run_guard_process;
@@ -37,7 +48,7 @@ fn disable_background_power_throttling() {
     }
 }
 
-fn main() {
+pub fn main() {
     disable_background_power_throttling();
     let args: Vec<String> = std::env::args().skip(1).collect();
 
@@ -127,4 +138,10 @@ fn main() {
 
     // Final safety net on normal shutdown
     restore_system_cursors();
+}
+}
+
+#[cfg(target_os = "windows")]
+fn main() {
+    windows_app::main();
 }
